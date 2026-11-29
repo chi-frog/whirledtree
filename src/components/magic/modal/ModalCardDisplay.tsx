@@ -5,7 +5,7 @@ import CardPrintSelector from "../card/CardPrintSelector";
 import { MagicCard } from "../types/default";
 import { Card } from "../card/Card";
 import { cardAspectRatio } from "@/hooks/magic/useMagicCards";
-import { useCardRepositoryContext } from "@/components/general/CardRepoProvider";
+import { useCardRepositoryContext, useCardVersion } from "@/components/general/CardRepoProvider";
 import { defaultCard } from "../types/magic";
 
 type Props = {
@@ -27,13 +27,15 @@ const ModalCardDisplay:React.FC<Props> = ({
   * for any information, like the number of prints, that
   * is individual card independent.
   */
-  const {findCard} = useCardRepositoryContext();
-  const repoCard = useMemo(() => {
-    const repoCard = findCard(card.oracleId);
-    return (!repoCard) ? defaultCard : repoCard;
-  }, [card]);
-  const printIds = useMemo(() => Array.from(repoCard.prints.entries()).map(([printId]) => printId), [repoCard.prints]);
-  const printIndex = printIds.findIndex((printId) => printId === card.printId);
+  const { findCard } = useCardRepositoryContext();
+  const version = useCardVersion(card.oracleId);
+
+  const repoCard = findCard(card.oracleId) ?? defaultCard;
+  const printIds = useMemo(
+    () => Array.from(repoCard.prints.keys()),
+    [repoCard, version],
+  );
+  const printIndex = printIds.indexOf(card.printId);
 
   const reducePrintId = () => {
     const index = ((printIndex - 1) < 0) ? printIds.length - 1 : printIndex - 1;
