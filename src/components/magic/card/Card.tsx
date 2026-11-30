@@ -264,7 +264,7 @@ export const Card:React.FC<Props> = memo(function Card({
   const currentSrc = showFront ? frontImgSrc : backImgSrc;
 
   // true once this card has shown a real image; never resets
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(() => !!currentSrc && hasImage(currentSrc));
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(() => !!currentSrc && (hasImage(currentSrc) || (currentSrc === 'magic/defaultCardBack.png')));
 
   useEffect(() => {
     if (hasLoadedOnce || !currentSrc) return;
@@ -275,6 +275,10 @@ export const Card:React.FC<Props> = memo(function Card({
     }
     addSignal(currentSrc, setHasLoadedOnce);
   }, [currentSrc, hasLoadedOnce]);
+
+  console.log('current:' + currentSrc)
+  console.log('l' + (location === 'view' && isInModal))
+  console.log('hlo' + (!hasLoadedOnce))
 
   return (
     <motion.div

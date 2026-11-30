@@ -29,18 +29,17 @@ type ModalState = {
   shown: boolean;
   card: MagicCard | undefined;
 };
-
 function createModalStore() {
-  let state: ModalState = { shown: false, card: undefined };
+  let state:ModalState = { shown: false, card: undefined };
   const listeners = new Set<() => void>();
 
   return {
-    getState: () => state,
-    setState: (next: Partial<ModalState>) => {
+    getState:() => state,
+    setState:(next: Partial<ModalState>) => {
       state = { ...state, ...next };
       listeners.forEach((l) => l());
     },
-    subscribe: (listener: () => void) => {
+    subscribe:(listener:() => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
@@ -84,6 +83,7 @@ export const ModalProvider = ({
 
   const updateModal = useCallback((card:MagicCard) => {
     store.setState({ shown:true, card});
+    console.log("Updating modal:", card)
   }, [store]);
 
   const hideModal = useCallback(() => {
