@@ -11,12 +11,15 @@ import ModalCardDisplay from "./ModalCardDisplay";
 import CardTooltip from "@/components/magic/CardTooltip";
 import CardInfo from "../card/CardInfo";
 import { MagicSymbol } from "../types/magic";
+import ModalArrow from "./ModalArrow";
+import { useModalContext } from "@/components/general/ModalProvider";
 
 type Props = {
   shown:boolean,
   close:()=>void,
   update:(card:MagicCard)=>void,
   symbols:MagicSymbol[],
+  getNextCard:(card:MagicCard, offset:number)=>MagicCard,
   updateCardPrintId:(card:MagicCard, id:string)=>void,
   updateCardReversed:(card:MagicCard, reversed:boolean)=>void,
   updateSelected:SelectionUpdateFunction,
@@ -27,6 +30,7 @@ const Modal:React.FC<Props> = ({
     close,
     update,
     symbols,
+    getNextCard,
     updateCardPrintId,
     updateCardReversed,
     updateSelected,
@@ -47,6 +51,8 @@ const Modal:React.FC<Props> = ({
     }
   }
 
+  console.log('Modal Card', card);
+
   return (
     <div id="modal" className="w-screen h-screen" ref={divRef}
       onPointerDown={handlePointerDown}
@@ -65,6 +71,10 @@ const Modal:React.FC<Props> = ({
         pointerEvents:(shown) ? 'auto' : 'none',
         transition:'background 0.3s ease-in-out'
       }}>
+      <ModalArrow
+        dir='left'
+        visible={expanded}
+        onClick={()=>(card) && update(getNextCard(card, -1))}/>
       {card &&
       <motion.div id="inner"
         layoutId={`inner-${card.oracleId}`}
@@ -95,6 +105,10 @@ const Modal:React.FC<Props> = ({
           expanded={expanded}
           symbols={symbols}/>
       </motion.div>}
+      <ModalArrow
+        dir='right'
+        visible={expanded}
+        onClick={()=>(card) && update(getNextCard(card, 1))}/>
       <CardTooltip
         visible={tooltipVisible}
         setVisible={setTooltipVisible}

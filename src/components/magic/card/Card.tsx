@@ -276,9 +276,7 @@ export const Card:React.FC<Props> = memo(function Card({
     addSignal(currentSrc, setHasLoadedOnce);
   }, [currentSrc, hasLoadedOnce]);
 
-  console.log('current:' + currentSrc)
-  console.log('l' + (location === 'view' && isInModal))
-  console.log('hlo' + (!hasLoadedOnce))
+  console.log('inModal' + isInModal + ' showFront:' + showFront + ' loc:' + location + ' oId:' + card.oracleId);
 
   return (
     <motion.div

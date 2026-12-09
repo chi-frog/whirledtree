@@ -10,7 +10,7 @@ import Filter from "./filter/Filter";
 import { MagicResources } from "@/hooks/magic/useMagicResources";
 import useMagicCards from "@/hooks/magic/useMagicCards";
 import { constructSearchQuery, constructScryfallUrl } from "@/helpers/magic/scryfallUrl";
-import { ModalProvider } from "../general/ModalProvider";
+import { ModalProvider, useModalCard, useModalContext } from "../general/ModalProvider";
 import { isError } from "./types/werror";
 
 export enum FilterState {
@@ -46,15 +46,21 @@ const SearchWindow:React.FC<Props> = ({
     console.log("Overrides:", overrides)
   }, [allCards, overrides]);
 
+  const getNextCard = useCallback((card:MagicCard, offset:number) => {
+    const index = cards.findIndex((c) => c.oracleId === card?.oracleId);
+    var newIndex = index + offset;
+    if (newIndex < 0) newIndex = 0
+    else if (newIndex > cards.length - 1) newIndex = cards.length - 1
+    console.log('getting card at index:' + newIndex, cards[newIndex]);
+    return cards[newIndex]
+  }, [cards]);
+
   const updateCardPrintId = useCallback((card: MagicCard, id: string) => {
-    setOverrides(prev => ({ ...prev, [card.oracleId]: { ...prev[card.oracleId], printId: id } }));
+    setOverrides(prev => ({...prev, [card.oracleId]:{...prev[card.oracleId], printId:id}}));
   }, []);
 
   const updateCardReversed = useCallback((card: MagicCard, reversed: boolean) => {
-    setOverrides(prev => ({
-      ...prev,
-      [card.oracleId]: { ...prev[card.oracleId], reversed },
-    }));
+    setOverrides(prev => ({...prev, [card.oracleId]:{...prev[card.oracleId], reversed}}));
   }, []);
 
   useEffect(() => {
@@ -137,7 +143,7 @@ const SearchWindow:React.FC<Props> = ({
   const hasError = useMemo(() => isError(error), [error]);
 
   return (
-    <ModalProvider resources={resources} updateCardPrintId={updateCardPrintId} updateCardReversed={updateCardReversed} updateSelected={updateSelected}>
+    <ModalProvider resources={resources} getNextCard={getNextCard} updateCardPrintId={updateCardPrintId} updateCardReversed={updateCardReversed} updateSelected={updateSelected}>
     <div
       onPointerDown={handlePointerDown}>
       <Filter

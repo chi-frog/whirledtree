@@ -65,13 +65,29 @@ export const useIsCardInModal = (cardName: string) => {
   );
 };
 
+export const useModalCard = () => {
+  const store = useContext(ModalStoreContext);
+
+  if (store === undefined)
+    throw new Error("useModalCard not available");
+
+  return useSyncExternalStoreWithSelector(
+    store.subscribe,
+    store.getState,
+    store.getState,
+    (state) => state.card,
+  );
+};
+
 export const ModalProvider = ({
   resources,
+  getNextCard,
   updateCardPrintId,
   updateCardReversed,
   updateSelected,
   children
 }:{resources:MagicResources,
+   getNextCard:(card:MagicCard, offset:number)=>MagicCard,
    updateCardPrintId:(card:MagicCard, id:string)=>void,
    updateCardReversed:(card:MagicCard, reversed:boolean)=>void,
    updateSelected:SelectionUpdateFunction, children: ReactNode}) => {
@@ -83,7 +99,6 @@ export const ModalProvider = ({
 
   const updateModal = useCallback((card:MagicCard) => {
     store.setState({ shown:true, card});
-    console.log("Updating modal:", card)
   }, [store]);
 
   const hideModal = useCallback(() => {
@@ -101,6 +116,7 @@ export const ModalProvider = ({
         updateModal={updateModal}
         hideModal={hideModal}
         resources={resources}
+        getNextCard={getNextCard}
         updateCardPrintId={updateCardPrintId}
         updateCardReversed={updateCardReversed}
         updateSelected={updateSelected}
@@ -110,11 +126,12 @@ export const ModalProvider = ({
   );
 };
 
-function ModalSubscriber({ store, updateModal, hideModal, resources, updateCardPrintId, updateCardReversed, updateSelected }: {
+function ModalSubscriber({ store, updateModal, hideModal, resources, getNextCard, updateCardPrintId, updateCardReversed, updateSelected }: {
   store: ReturnType<typeof createModalStore>,
   updateModal:(card:MagicCard)=>void,
   hideModal: () => void,
   resources:MagicResources,
+  getNextCard:(card:MagicCard, offset:number)=>MagicCard,
   updateCardPrintId:(card:MagicCard, id:string)=>void,
   updateCardReversed:(card:MagicCard, reversed:boolean)=>void,
   updateSelected: SelectionUpdateFunction,
@@ -127,6 +144,7 @@ function ModalSubscriber({ store, updateModal, hideModal, resources, updateCardP
       update={updateModal}
       close={hideModal}
       symbols={resources.symbols}
+      getNextCard={getNextCard}
       updateCardPrintId={updateCardPrintId}
       updateCardReversed={updateCardReversed}
       updateSelected={updateSelected}

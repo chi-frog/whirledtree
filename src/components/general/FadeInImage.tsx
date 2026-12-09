@@ -27,17 +27,18 @@ const FadeInImage: React.FC<Props> = ({
     latestSrc.current = src;
     const backIndex = (frontIndex === 0) ? 1 : 0;
 
-    console.log('We are in FadeInImage');
     const image = getImage(src);
     let cancelled = false;
 
     function swap() {
+      console.log('Calling swap');
       if (cancelled || latestSrc.current !== src) return;
 
       // put the now-decoded src into the back slot, THEN mark loaded
       setSlots((prev) => {
         const next:[string, string] = [...prev];
         next[backIndex] = src;
+        console.log('next:', next);
         return next;
       });
       setBackLoaded(true);
@@ -49,6 +50,7 @@ const FadeInImage: React.FC<Props> = ({
 
     const img = new Image();
     img.src = src;
+    console.log('Src:' + src);
     img.decode()
       .catch(() => { /* Add error correction */ })
       .finally(() => swap());
@@ -61,7 +63,7 @@ const FadeInImage: React.FC<Props> = ({
 
   useEffect(() => {
     if (!backLoaded) return;
-    console.log('is this happening?');
+    
     const timeout = setTimeout(() => {
       setFrontIndex((prev) => (prev === 0 ? 1 : 0)); // back slot becomes front
       setBackLoaded(false);

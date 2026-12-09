@@ -54,6 +54,7 @@ const ModalCardDisplay:React.FC<Props> = ({
 
   const reverse = (reversed:boolean) => {
     update({...card, reversed})
+    console.log('reversing card:', card);
     updateCardReversed(card, reversed)
   }
 
