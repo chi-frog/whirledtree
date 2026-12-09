@@ -81,6 +81,7 @@ export const Card:React.FC<Props> = memo(function Card({
     (dragState) ? (dragState.angle) : 0, [dragState]);
   const dragging = useMemo(() =>
     (dragState) ? (dragState.stage === DragStage.ACTIVE) : 0, [dragState?.stage]);
+  const [imageFadeDisabled, setImageFadeDisabled] = useState<boolean>(false);
 
   const glow = useCallback((version:boolean) => {
     if (!node) return;
@@ -208,6 +209,7 @@ export const Card:React.FC<Props> = memo(function Card({
       updateReversed(!reversed)
       forceRotate(180);
       lastMousePress.current = undefined;
+      setImageFadeDisabled(true);
       return;
     }
 
@@ -217,8 +219,17 @@ export const Card:React.FC<Props> = memo(function Card({
     if (angle > 90) {
       updateReversed(!reversed)
       forceRotate(180 - angle);
+      setImageFadeDisabled(true);
     }
   }, [node, reversed]);
+
+  useEffect(() => {
+    if ((rotateState.stage === DragStage.INACTIVE) &&
+        (imageFadeDisabled)) {
+      console.log('reenable image fade');
+      setImageFadeDisabled(false);
+    }
+  }, [rotateState]);
 
   const rotationBar = useCallback((left:string='0', dir:-1|1=1) => {
     return (
@@ -276,7 +287,7 @@ export const Card:React.FC<Props> = memo(function Card({
     addSignal(currentSrc, setHasLoadedOnce);
   }, [currentSrc, hasLoadedOnce]);
 
-  console.log('inModal' + isInModal + ' showFront:' + showFront + ' loc:' + location + ' oId:' + card.oracleId);
+  //console.log('inModal' + isInModal + ' showFront:' + showFront + ' loc:' + location + ' oId:' + card.oracleId);
 
   return (
     <motion.div
@@ -336,8 +347,7 @@ export const Card:React.FC<Props> = memo(function Card({
                 `rotate3d(0, 1, 0, ${180 - rotateState.angle}deg)` :
               '',
         }}>
-        <CardFace loc={location} src={frontImgSrc} visible={showFront}/>
-        <CardFace loc={location} src={backImgSrc} visible={!showFront}/>
+        <CardFace loc={location} src={showFront ? frontImgSrc : backImgSrc} visible={true} fadeDisabled={imageFadeDisabled}/>
         {isCardDoublesided(card) &&
           <DoublesidedOverlay 
             cardMousedover={mousedover}

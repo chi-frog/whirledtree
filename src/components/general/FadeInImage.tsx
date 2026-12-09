@@ -4,14 +4,16 @@ import { SyntheticEvent, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useImageStorageContext } from "./ImageStorageProvider";
 
 type Props = {
-  src: string,
-  visible: boolean,
+  src:string,
+  visible:boolean,
   loading:"eager" | "lazy" | undefined,
+  fadeDisabled:boolean,
 };
 const FadeInImage: React.FC<Props> = ({
     src,
     visible,
     loading,
+    fadeDisabled=false,
   }) => {
   // two stable slots — which one is "front" (currently shown) alternates,
   // but neither slot's own <img> ever has its src changed while visible
@@ -20,6 +22,7 @@ const FadeInImage: React.FC<Props> = ({
   const [backLoaded, setBackLoaded] = useState(false);
   const latestSrc = useRef(src);
   const {storeImage, getImage} = useImageStorageContext();
+  const transitionTime = useMemo(() => !fadeDisabled ? 0.2 : 0, [fadeDisabled]);
 
   useEffect(() => {
     if (src === slots[frontIndex]) return; // already showing this src
@@ -67,7 +70,7 @@ const FadeInImage: React.FC<Props> = ({
     const timeout = setTimeout(() => {
       setFrontIndex((prev) => (prev === 0 ? 1 : 0)); // back slot becomes front
       setBackLoaded(false);
-    }, 200);
+    }, transitionTime * 1000);
 
     return () => clearTimeout(timeout);
   }, [backLoaded]);
@@ -95,7 +98,7 @@ const FadeInImage: React.FC<Props> = ({
               height: '100%',
               objectFit: 'cover',
               opacity: (isFront || backLoaded) ? 1 : 0,
-              transition: 'opacity 0.2s ease-in-out',
+              transition: `opacity ${transitionTime}s ease-in-out`,
               userSelect: 'none',
               WebkitUserSelect: 'none',
               pointerEvents:'none',
